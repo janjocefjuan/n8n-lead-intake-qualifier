@@ -659,7 +659,7 @@
     },
     {
       "parameters": {
-        "chatId": "7410077618",
+        "chatId": "YOUR_CHAT_ID",
         "text": "=New Qualified Lead\nCompany: {{ $json.fields.Company }}\nBudget: {{ $json.fields.Budget }}\nSummary: {{ $('Message a model').item.json.content.parts[0].text }}",
         "additionalFields": {
           "appendAttribution": false
