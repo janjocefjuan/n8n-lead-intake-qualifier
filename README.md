@@ -34,7 +34,7 @@ n8n, Google Gemini, Airtable, Telegram
 
 ## Demo
 
-[Watch the 2 to 3 minute demo](PASTE-YOUR-LOOM-LINK-HERE)
+[Watch the 2 to 3 minute demo]((https://www.loom.com/share/7deb64245c6d4fb68f314fd9a767ff09))
 
 ## Setup
 
