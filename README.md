@@ -1,54 +1,56 @@
-# n8n-lead-intake-qualifier
 # Lead Intake Qualifier (n8n)
 
-A small AI automation I built in n8n. A new lead fills in a form, the workflow checks the budget, an AI writes a short summary for the sales team, the lead is saved in Airtable, and I get a Telegram message.
+An AI-assisted lead intake workflow built in n8n. A lead submits a form, the workflow qualifies it by budget, an AI writes a short sales summary, the lead is saved to Airtable, and the sales team gets a Telegram alert.
 
-All data in this project is fake test data.
+Portfolio project. Designed for a small sales team and tested end to end with fake leads. No real customer data is used.
 
-## The problem it solves
+## The scenario
 
-When leads come in, someone has to read each one, decide if the budget is big enough, and write a note for sales. That is slow, and a lead can get lost if nobody checks. This workflow does the first pass automatically. It never drops a lead, even when the AI step fails.
+A small sales team gets leads through a web form. Someone has to read each one, check if the budget is worth a call, and write a note for the team. That takes time, and leads can slip through when the inbox gets busy.
+
+This workflow does the first pass automatically and makes sure no lead is ever dropped.
 
 ## How it works
 
-1. A lead submits the form (n8n Form Trigger).
+1. A lead submits an n8n form.
 2. An IF node checks the budget. 10,000 or more is "qualified".
-3. For qualified leads, Google Gemini writes a 2 to 3 sentence summary.
+3. For qualified leads, Google Gemini writes a 2 to 3 sentence summary for the sales team.
 4. The lead and the summary are saved to Airtable.
-5. A Telegram message tells me about the new qualified lead.
-6. Leads below 10,000 are saved to Airtable as "not qualified". No AI summary and no message.
-7. If the AI step fails, the lead is still saved with the note "AI summary failed", and I get a Telegram alert.
+5. A Telegram message alerts the team with the company, budget and summary.
+6. Leads under 10,000 are saved to Airtable as "not qualified". No AI call, no alert.
+7. If the AI step fails, the lead is still saved with a "summary failed" note, and an alert is sent.
+
+## Design decisions
+
+- **Budget check is a plain rule, not AI.** It is exact, free and gives the same answer every time. AI is used only for the summary, where language understanding actually helps.
+- **Budget is a number field.** Compared as text, "5000" would rank above "15000". As a number, the check is correct.
+- **A failed AI step never loses a lead.** The error output saves the lead and sends an alert, so a person can follow up.
+- **Secrets stay in n8n credentials.** The exported workflow file contains no API keys or tokens.
+- **The prompt tells the AI to use only the details given.** This keeps it from inventing facts in the summary.
 
 ## Tools
 
-- n8n (workflow)
-- Google Gemini (AI summary, free tier)
-- Airtable (lead database)
-- Telegram bot (notifications)
+n8n, Google Gemini, Airtable, Telegram
 
 ## Demo
 
-[Watch the 2 to 3 minute demo on Loom](https://www.loom.com/share/0c62f2d995a148e1b8dd2c6aceabd2af)
+[Watch the 2 to 3 minute demo](PASTE-YOUR-LOOM-LINK-HERE)
 
-## How to set it up
+## Setup
 
 1. Import `lead-intake-qualifier.json` into n8n.
-2. The file does not contain any keys. Connect your own credentials for Gemini, Airtable and Telegram.
-3. In Airtable, create a base called `Lead Base` with a table called `Lead Contacts`. Columns: First Name, Last Name, Email, Phone, Company, Budget (number), Notes (long text), Qualification (single line text), Message (long text), Contacted on (date). Do not use Airtable AI fields for Qualification or Message, because n8n cannot write into them.
+2. Connect your own credentials for Gemini, Airtable and Telegram. The file does not include any.
+3. In Airtable, create a base called `Lead Base` with a table called `Lead Contacts`. Columns: First Name, Last Name, Email, Phone, Company, Budget (number), Notes (long text), Qualification (single line text), Message (long text), Contacted on (date). Use plain fields, not Airtable AI fields, because n8n cannot write to those.
 4. In the Telegram node, add your own Chat ID.
-5. Test the form with a budget of 15000 and again with 5000.
+5. Test the form with a budget of 15000, then with 5000.
 
-## What I learned
+## What I solved while building it
 
-- A workflow is a trigger, an AI step and actions, with data passed from one step to the next.
-- Text and numbers are not the same. Budget has to be a number, or the IF check can give the wrong answer.
-- A 403 error from Airtable meant my token was missing a permission, not that I typed something wrong.
-- Airtable AI fields cannot be written to by another tool, so I used plain fields.
-- A good workflow plans for failure. If the AI step breaks, the lead is still saved and I get an alert.
-- API keys go in n8n credentials, never in the workflow file.
+- Airtable returned a 403 error because my token was missing a permission. Adding the right scope fixed it.
+- Airtable AI fields cannot be written to from outside, so I switched those columns to plain fields.
+- I tested the failure path with a deliberately broken API key to confirm leads are still saved.
 
 ## Limits
 
-- This is a learning project, not a production system.
-- It was built on an n8n Cloud free trial and tested with fake leads.
-- It does not send emails to leads. That comes in my next project.
+- Built and tested on an n8n Cloud trial with fake leads, not a production system.
+- It does not email leads. Email handling is in my Email Assistant project.
